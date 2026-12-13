@@ -210,6 +210,9 @@ TOKEN_CACHE_TTL = 21600
 START_MATCH_INTERVAL = 0.15
 NEW_MATCH_DELAY = 0.005
 MAX_CONCURRENT_MATCHES = 0
+HOLD_ABOVE_ACTIVE_MATCHES = 0   # 0 = আনলিমিটেড ম্যাচ স্টার্ট হতে থাকবে
+POST_COMPLETE_WAIT = 0.0        # 0 = ১টা ম্যাচ কমপ্লিট হলে বাড়তি ওয়েট ছাড়াই চলবে
+STOP_AFTER_COMPLETED_MATCHES = 2  # ২টা ম্যাচ কমপ্লিট হলেই নতুন স্টার্ট বন্ধ, সব শেষ হলে প্রোগ্রাম থামবে
 MAX_MATCH_DURATION = 1500
 MATCH_IDLE_TIMEOUT = 22.0
 EXP_REFRESH_INTERVAL = 30.0
@@ -1591,7 +1594,7 @@ async def _get_total_match_count():
         return sum(_match_counters.values())
 
 def _new_team_state():
-    return {bytes([_x ^ 83 for _x in [35, 54, 54, 33, 32]]).decode('utf-8'): {}, bytes([_x ^ 83 for _x in [56, 61, 60, 36, 61, 12, 38, 58, 55, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [53, 58, 43, 54, 55, 12, 63, 54, 50, 55, 54, 33]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [63, 54, 50, 55, 54, 33, 12, 38, 58, 55]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [39, 54, 50, 62, 12, 48, 60, 55, 54]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [35, 56, 12, 48, 60, 55, 54]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8'): False, bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 12, 32, 39, 50, 33, 39, 54, 55, 12, 50, 39]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8'): 0, bytes([_x ^ 83 for _x in [48, 60, 61, 32, 54, 48, 38, 39, 58, 37, 54, 12, 32, 54, 50, 33, 48, 59, 12, 39, 58, 62, 54, 60, 38, 39, 32]]).decode('utf-8'): 0, 'failed_squad_attempts': 0, 'relogin_epoch': 0, bytes([_x ^ 83 for _x in [62, 54, 62, 49, 54, 33, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [48, 60, 61, 53, 58, 33, 62, 54, 55, 12, 62, 54, 62, 49, 54, 33, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [63, 50, 32, 39, 12, 50, 48, 48, 54, 35, 39]]).decode('utf-8'): {}, bytes([_x ^ 83 for _x in [33, 54, 50, 55, 42, 12, 54, 37, 54, 61, 39]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [62, 54, 62, 49, 54, 33, 32, 12, 63, 60, 48, 56]]).decode('utf-8'): asyncio.Lock(), bytes([_x ^ 83 for _x in [63, 60, 48, 56]]).decode('utf-8'): asyncio.Lock()}
+    return {bytes([_x ^ 83 for _x in [35, 54, 54, 33, 32]]).decode('utf-8'): {}, bytes([_x ^ 83 for _x in [56, 61, 60, 36, 61, 12, 38, 58, 55, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [53, 58, 43, 54, 55, 12, 63, 54, 50, 55, 54, 33]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [63, 54, 50, 55, 54, 33, 12, 38, 58, 55]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [39, 54, 50, 62, 12, 48, 60, 55, 54]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [35, 56, 12, 48, 60, 55, 54]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8'): False, bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 12, 32, 39, 50, 33, 39, 54, 55, 12, 50, 39]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8'): 0, bytes([_x ^ 83 for _x in [48, 60, 61, 32, 54, 48, 38, 39, 58, 37, 54, 12, 32, 54, 50, 33, 48, 59, 12, 39, 58, 62, 54, 60, 38, 39, 32]]).decode('utf-8'): 0, 'failed_squad_attempts': 0, 'relogin_epoch': 0, 'hold_until_all_done': False, 'cooldown_until': 0.0, bytes([_x ^ 83 for _x in [62, 54, 62, 49, 54, 33, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [48, 60, 61, 53, 58, 33, 62, 54, 55, 12, 62, 54, 62, 49, 54, 33, 32]]).decode('utf-8'): set(), bytes([_x ^ 83 for _x in [63, 50, 32, 39, 12, 50, 48, 48, 54, 35, 39]]).decode('utf-8'): {}, bytes([_x ^ 83 for _x in [33, 54, 50, 55, 42, 12, 54, 37, 54, 61, 39]]).decode('utf-8'): None, bytes([_x ^ 83 for _x in [62, 54, 62, 49, 54, 33, 32, 12, 63, 60, 48, 56]]).decode('utf-8'): asyncio.Lock(), bytes([_x ^ 83 for _x in [63, 60, 48, 56]]).decode('utf-8'): asyncio.Lock()}
 
 async def _trigger_squad_restart(ts: dict, reason: str='Squad restart', count_failure: bool=False):
     full_reset = False
@@ -4434,8 +4437,37 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
     _tcp_pkt_bytes = bytes.fromhex(current_token) if current_token else b''
     _last_pm_refresh = {bytes([_x ^ 83 for _x in [39]]).decode('utf-8'): 0.0}
 
+    async def _update_and_check_hold():
+        squad_uids = set(ts.get('known_uids') or set()) | set(ts.get('peers', {}).keys()) | {uid_str}
+        counts = [await _get_match_count(u) for u in squad_uids]
+        max_active = max(counts) if counts else 0
+        total_active = sum(counts)
+
+        if STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES:
+            if not ts.get('hold_until_all_done'):
+                ts['hold_until_all_done'] = True
+                print_warning(f'[HOLD] {bot_state.matches_completed} matches completed -> Staying ONLINE until all remaining matches finish!')
+            return (True, False, total_active)
+
+        if HOLD_ABOVE_ACTIVE_MATCHES > 0 and max_active > HOLD_ABOVE_ACTIVE_MATCHES:
+            if not ts.get('hold_until_all_done'):
+                ts['hold_until_all_done'] = True
+                print_warning(f'[HOLD] Active matches ({max_active}) > {HOLD_ABOVE_ACTIVE_MATCHES} -> Holding ONLINE until all finish!')
+
+        if ts.get('hold_until_all_done'):
+            if total_active == 0:
+                ts['hold_until_all_done'] = False
+                print_success('[HOLD] All matches completed -> Resuming matchmaking!')
+            else:
+                return (True, False, total_active)
+
+        in_cd = time.time() < float(ts.get('cooldown_until', 0.0))
+        return (False, in_cd, total_active)
+
     async def trigger_post_match_refresh():
         try:
+            if POST_COMPLETE_WAIT > 0:
+                ts['cooldown_until'] = max(float(ts.get('cooldown_until', 0.0)), time.time() + POST_COMPLETE_WAIT)
             now_r = time.time()
             if now_r - _last_pm_refresh['t'] < 15.0:
                 return
@@ -4507,6 +4539,13 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                     print_info(f'[SQUAD] {uid_str} holding at {_am}/{MAX_CONCURRENT_MATCHES} live matches')
                     hold_logged = True
                 await asyncio.sleep(2.0)
+            while _team_active['flag'] and ts.get(bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8')) == my_epoch:
+                if bot_state.is_paused(uid_str):
+                    return
+                _h_all, _h_cd, _ = await _update_and_check_hold()
+                if not (_h_all or _h_cd):
+                    break
+                await asyncio.sleep(1.0)
             if not _team_active['flag'] or ts.get(bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8')) != my_epoch:
                 return
             async with ts['lock']:
@@ -4568,7 +4607,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
             invite_start = time.time()
             cycle = 0
             while time.time() - invite_start < TEAM_INVITE_MAX_TIME:
-                if not _team_active['flag'] or ts.get(bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8')) != my_epoch or bot_state.is_paused(uid_str):
+                if (STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES) or not _team_active['flag'] or ts.get(bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8')) != my_epoch or bot_state.is_paused(uid_str):
                     break
                 cnt = await _team_member_count(ts=ts)
                 if cnt >= TEAM_SIZE:
@@ -4626,6 +4665,8 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 await asyncio.gather(hb_task, return_exceptions=True)
             except Exception:
                 pass
+            if STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES:
+                return
             if final_cnt < TEAM_SIZE:
                 if _team_active['flag'] and ts.get(bytes([_x ^ 83 for _x in [54, 35, 60, 48, 59]]).decode('utf-8')) == my_epoch:
                     await _trigger_squad_restart(ts, f'Incomplete squad ({final_cnt}/{TEAM_SIZE}) -> auto-rebuilding team', count_failure=True)
@@ -4640,8 +4681,12 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         break
                     if bot_state.is_paused(uid_str):
                         break
-                    if MAX_CONCURRENT_MATCHES > 0 and await _get_match_count(uid_str) >= MAX_CONCURRENT_MATCHES:
+                    _h_all, _h_cd, _ = await _update_and_check_hold()
+                    if _h_all or _h_cd or (MAX_CONCURRENT_MATCHES > 0 and await _get_match_count(uid_str) >= MAX_CONCURRENT_MATCHES):
                         _search_started_at['t'] = None
+                        async with ts['lock']:
+                            ts['searching'] = False
+                            ts['search_started_at'] = None
                         search_logged = False
                         last_start_sent_at = 0.0
                         await asyncio.sleep(1.0)
@@ -4730,7 +4775,8 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         if ts['leader_uid'] == uid_str:
                             await asyncio.sleep(0.5)
                             continue
-                    if MAX_CONCURRENT_MATCHES > 0 and await _get_match_count(uid_str) >= MAX_CONCURRENT_MATCHES:
+                    _h_all, _h_cd, _ = await _update_and_check_hold()
+                    if _h_all or _h_cd or (MAX_CONCURRENT_MATCHES > 0 and await _get_match_count(uid_str) >= MAX_CONCURRENT_MATCHES):
                         _search_started_at['t'] = None
                         last_ready_sent_at = 0.0
                         await asyncio.sleep(0.5)
@@ -4951,19 +4997,31 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         last_watchdog_check = asyncio.get_running_loop().time()
                         no_response_count = 0
                         continue
-                    holding_max = MAX_CONCURRENT_MATCHES > 0 and active >= MAX_CONCURRENT_MATCHES
+                    _h_all, _h_cd, _ = await _update_and_check_hold()
+                    holding_max = (MAX_CONCURRENT_MATCHES > 0 and active >= MAX_CONCURRENT_MATCHES) or _h_all or _h_cd
+                    if _h_all or _h_cd:
+                        _search_started_at['t'] = None
+                        if ts.get(bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8')):
+                            async with ts['lock']:
+                                ts['searching'] = False
+                                ts['search_started_at'] = None
                     forming_team = TEAM_MODE and await _team_member_count(ts=ts) < TEAM_SIZE
                     if TEAM_MODE and (not forming_team) and ts.get(bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8')) and (_search_started_at['t'] is None):
                         _search_started_at['t'] = ts.get(bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 12, 32, 39, 50, 33, 39, 54, 55, 12, 50, 39]]).decode('utf-8')) or asyncio.get_running_loop().time()
-                    limit_reached = MAX_TOTAL_MATCHES > 0 and bot_state.matches_started >= MAX_TOTAL_MATCHES
+                    _stop_completed = STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES
+                    limit_reached = (MAX_TOTAL_MATCHES > 0 and bot_state.matches_started >= MAX_TOTAL_MATCHES) or _stop_completed
                     if limit_reached:
                         _search_started_at['t'] = None
+                        if ts.get(bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8')):
+                            async with ts['lock']:
+                                ts['searching'] = False
+                                ts['search_started_at'] = None
                         for tk in (team_coord_task, member_trigger_task):
                             if tk and (not tk.done()):
                                 tk.cancel()
-                        st_label = 'IN_MATCH' if active > 0 else 'WAIT_END'
+                        st_label = 'IN_MATCH' if active > 0 else 'ONLINE'
                     elif holding_max:
-                        st_label = bytes([_x ^ 83 for _x in [26, 29, 12, 30, 18, 7, 16, 27]]).decode('utf-8')
+                        st_label = bytes([_x ^ 83 for _x in [26, 29, 12, 30, 18, 7, 16, 27]]).decode('utf-8') if active > 0 else bytes([_x ^ 83 for _x in [28, 29, 31, 26, 29, 22]]).decode('utf-8')
                     elif _search_started_at['t'] is not None or (TEAM_MODE and ts.get(bytes([_x ^ 83 for _x in [32, 54, 50, 33, 48, 59, 58, 61, 52]]).decode('utf-8')) and (not forming_team)):
                         st_label = bytes([_x ^ 83 for _x in [0, 22, 18, 1, 16, 27, 26, 29, 20]]).decode('utf-8')
                     elif active > 0:
@@ -5127,6 +5185,9 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                 mid, mp = (BR_MODE_ID, BR_MAP_ID)
                                 tag = bytes([_x ^ 83 for _x in [17, 18, 7, 7, 31, 22, 12, 1, 28, 10, 18, 31, 22]]).decode('utf-8')
                                 thunder, sharma = await build_match_startup_packets(token, udp_key, match_code, effective, block_val or 0, server_ip=server_ip_port, region=account_region, client_version=client_version, access_token=acc_tok, mode_id=mid, map_id=mp)
+                                if STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES:
+                                    _search_started_at['t'] = None
+                                    continue
                                 if not bot_state.claim_match_slot(MAX_TOTAL_MATCHES, match_key=_mkey):
                                     _search_started_at['t'] = None
                                     continue
@@ -6019,10 +6080,12 @@ async def main():
     _UI_DASHBOARD_ACTIVE = True
     dash_task = asyncio.create_task(_live_dashboard_loop(_region, len(_accs), CLAN_ID))
 
+    _worker_meta = {}
     for idx, acc in enumerate(_accs):
         if acc.get("uid") and acc.get("password"):
             u = str(acc["uid"])
             gid = f"squad_{(idx // TEAM_BOTS) + 1}"
+            _worker_meta[u] = (acc["password"], gid)
             t = asyncio.create_task(
                 account_loop_guest(u, acc["password"], region_override=_region, group_id=gid)
             )
@@ -6034,8 +6097,23 @@ async def main():
     try:
         while True:
             await asyncio.sleep(1)
-            # Only stop when MAX_TOTAL_MATCHES > 0 (limited mode) and all matches done
-            if MAX_TOTAL_MATCHES > 0 and bot_state.matches_started >= MAX_TOTAL_MATCHES:
+            for u, t in list(bot_state.account_workers.items()):
+                if t.done() and not t.cancelled() and not bot_state.is_paused(u):
+                    exc = None
+                    try:
+                        exc = t.exception()
+                    except Exception:
+                        pass
+                    if exc is not None and u in _worker_meta:
+                        pwd, gid = _worker_meta[u]
+                        bot_state.account_workers[u] = asyncio.create_task(
+                            account_loop_guest(u, pwd, region_override=_region, group_id=gid)
+                        )
+            _stop_now = (
+                (MAX_TOTAL_MATCHES > 0 and bot_state.matches_started >= MAX_TOTAL_MATCHES)
+                or (STOP_AFTER_COMPLETED_MATCHES > 0 and bot_state.matches_completed >= STOP_AFTER_COMPLETED_MATCHES)
+            )
+            if _stop_now:
                 live_m = await _get_total_match_count()
                 live_t = sum(len(s) for s in _active_match_tasks.values())
                 if live_m == 0 and live_t == 0:
